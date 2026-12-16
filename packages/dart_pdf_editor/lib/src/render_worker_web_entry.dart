@@ -1839,7 +1839,10 @@ Future<List<PdfRenderCommand>> _withBrowserDecodedImages(
               maxImagePixelRatio,
               budgetScale: imageBudgetScale,
             );
-            if (target != null) {
+            // Opening a browser stream costs more than inflating a small image
+            // here: a page tiled from hundreds of them took seconds. Small
+            // ones fall through to serializeCommands' portable decoder.
+            if (target != null && request.stream.rawBytes.length >= 4096) {
               decoded = imageCache.get(
                 request.stream,
                 target.$1,
